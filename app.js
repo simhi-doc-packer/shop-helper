@@ -21,7 +21,7 @@ const I18N={
   searching:"מחפש בכל החנויות...",empty:"הקלד מוצר ולחץ חפש",none:"לא נמצאו מוצרים",pick:"בחר לפחות חנות אחת",
   shipNo:"משלוח לא ידוע",shipFree:"משלוח חינם",shipPlus:"משלוח",noRate:"אין דירוג",
   oneList:"כל החנויות ברשימה אחת · מיון: ",
-  fxt:"מחירים בשקלים בקירוב, המרה מדולר לפי שער ",fxt2:" (מקור: ",fxt3:"). המחיר בחנות עשוי להיות שונה.",
+  fxt:"מחירים בשקלים בקירוב, המרה מדולר לפי שער ",fxg:", ליש״ט לפי ",fxt2:" (מקור: ",fxt3:"). המחיר בחנות עשוי להיות שונה.",
   missT:"אין נתונים חיים מ-",missM:" (החנות חוסמת שליפה או לא מחזירה נתונים כרגע). האריחים שלהן ברשימה פותחים את החיפוש ישירות בחנות.",
   lt1:"אין נתונים חיים כרגע",lt2:"לחיצה פותחת את החיפוש בחנות",ltSearch:"חפש ב-",
   sumRange:"טווח מחירים: ",sumAvg:" (ממוצע מהאתר)",sumNoRate:"אין דירוג באתר",sumGo:"לחיצה: המוצר הזול ביותר",sumItems:" מוצרים",
@@ -33,7 +33,7 @@ const I18N={
   searching:"Searching all stores...",empty:"Type a product and tap Search",none:"No products found",pick:"Select at least one store",
   shipNo:"Shipping unknown",shipFree:"Free shipping",shipPlus:"shipping",noRate:"No rating",
   oneList:"All stores in one list · Sort: ",
-  fxt:"Prices converted to ILS at approx. rate ",fxt2:" (source: ",fxt3:"). Store prices may differ.",
+  fxt:"Prices converted to ILS at approx. USD rate ",fxg:", GBP rate ",fxt2:" (source: ",fxt3:"). Store prices may differ.",
   missT:"No live data from ",missM:" (the store blocks data fetching or returned nothing right now). Their tiles in the list open the search in the store.",
   lt1:"No live data right now",lt2:"Tap to open the store search",ltSearch:"Search ",
   sumRange:"Price range: ",sumAvg:" (site average)",sumNoRate:"No site rating",sumGo:"Tap: cheapest item",sumItems:" items",
@@ -47,18 +47,22 @@ if(!st.lang)st.lang="he";
 if(!st.cur)st.cur="ils";
 const T=()=>I18N[st.lang]||I18N.he;
 const $=id=>document.getElementById(id);
-let RATE=null,RATEINFO="";
+let RATE=null,RATEINFO="",GBPRATE=null,USDGBP=null;
 async function loadRate(){
- try{const c=JSON.parse(localStorage.getItem("ilsrate")||"null");if(c&&Date.now()-c.t<6*3600e3){RATE=c.r;RATEINFO=c.i;return}}catch(e){}
- try{const r=await fetch("https://open.er-api.com/v6/latest/USD");const d=await r.json();if(d.rates&&d.rates.ILS){RATE=d.rates.ILS;RATEINFO="open.er-api.com";}}catch(e){}
- if(!RATE)try{const r=await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=ILS");const d=await r.json();RATE=d.rates.ILS;RATEINFO="frankfurter.dev (ECB)"}catch(e){}
- if(RATE)localStorage.setItem("ilsrate",JSON.stringify({t:Date.now(),r:RATE,i:RATEINFO}));
+ try{const c=JSON.parse(localStorage.getItem("ilsrate")||"null");if(c&&Date.now()-c.t<6*3600e3){RATE=c.r;GBPRATE=c.g||null;USDGBP=c.ug||null;RATEINFO=c.i;return}}catch(e){}
+ try{const r=await fetch("https://open.er-api.com/v6/latest/USD");const d=await r.json();if(d.rates&&d.rates.ILS){RATE=d.rates.ILS;if(d.rates.GBP){USDGBP=d.rates.GBP;GBPRATE=d.rates.ILS/d.rates.GBP}RATEINFO="open.er-api.com";}}catch(e){}
+ if(!RATE)try{const r=await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=ILS,GBP");const d=await r.json();RATE=d.rates.ILS;if(d.rates.GBP){USDGBP=d.rates.GBP;GBPRATE=d.rates.ILS/d.rates.GBP}RATEINFO="frankfurter.dev (ECB)"}catch(e){}
+ if(RATE)localStorage.setItem("ilsrate",JSON.stringify({t:Date.now(),r:RATE,g:GBPRATE,ug:USDGBP,i:RATEINFO}));
 }
 const toDisp=it=>{
  const c=it.currency||"$";
- if(st.cur==="usd")return {p:it.price,s:it.shipping,ils:false,c};
+ if(st.cur==="usd"){
+  if(c==="£"&&USDGBP)return {p:it.price/USDGBP,s:it.shipping==null?null:it.shipping/USDGBP,ils:false,c:"$"};
+  return {p:it.price,s:it.shipping,ils:false,c};
+ }
  if(c==="₪")return {p:it.price,s:it.shipping,ils:true,real:true,c};
  if(c==="$"&&RATE)return {p:it.price*RATE,s:it.shipping==null?null:it.shipping*RATE,ils:true,real:false,c};
+ if(c==="£"&&GBPRATE)return {p:it.price*GBPRATE,s:it.shipping==null?null:it.shipping*GBPRATE,ils:true,real:false,c};
  return {p:it.price,s:it.shipping,ils:false,c};
 };
 const num=n=>{const r=Math.round(n*10)/10;return Number.isInteger(r)?String(r):r.toFixed(1)};
@@ -169,7 +173,7 @@ async function run(){
    if(items.length)h+='<div class="lbl" style="margin:6px 2px">'+t.oneList+sortName+'</div>';
    h+=items.length?'<div class="grid">'+items.map(card).join("")+miss.map(s=>linkTile(s,q)).join("")+'</div>':'';
    if(!items.length)h+=miss.length?'<div class="grid">'+miss.map(s=>linkTile(s,q)).join("")+'</div>':'<div class="empty">'+t.none+'</div>';
-   if(st.cur==="ils"&&RATE&&items.some(i=>(i.currency||"$")==="$"))h+='<div class="lbl" style="margin-top:10px">'+t.fxt+RATE.toFixed(3)+t.fxt2+RATEINFO+t.fxt3+'</div>';
+   if(st.cur==="ils"&&RATE&&items.some(i=>["$","£"].includes(i.currency||"$"))){let fxs=t.fxt+RATE.toFixed(3);if(GBPRATE&&items.some(i=>(i.currency||"$")==="£"))fxs+=t.fxg+GBPRATE.toFixed(3);h+='<div class="lbl" style="margin-top:10px">'+fxs+t.fxt2+RATEINFO+t.fxt3+'</div>'}
    if(miss.length)h+='<div class="note" style="margin-top:10px">'+t.missT+miss.map(s=>s.n).join(", ")+t.missM+'</div>';
    out.innerHTML=h;delete out.dataset.busy;return;
   }catch(e){}
