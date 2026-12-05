@@ -66,7 +66,7 @@ function summary(s,its,q){
  const rs=its.filter(i=>i.rating!=null).map(i=>i.rating);
  const avg=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null;
  const rng=Math.min(...ps)===Math.max(...ps)?cur+Math.min(...ps):cur+Math.min(...ps)+" - "+cur+Math.max(...ps);
- return '<a class="store" href="'+s.url(q,st.f)+'"><div class="dot" style="background:'+s.c+'">'+s.l+'</div><div><div class="n">'+s.n+' ('+its.length+' מוצרים)</div><div class="d">טווח מחירים: <b>'+rng+'</b></div><div class="st" style="text-align:right">'+(avg!=null?stars(avg)+" (ממוצע מהאתר)":"אין דירוג באתר")+'</div></div><div class="go">›</div></a>';
+ return '<a class="store" href="'+esc(its[0].url)+'"><div class="dot" style="background:'+s.c+'">'+s.l+'</div><div><div class="n">'+s.n+' ('+its.length+' מוצרים)</div><div class="d">טווח מחירים: <b>'+rng+'</b></div><div class="st" style="text-align:right">'+(avg!=null?stars(avg)+" (ממוצע מהאתר)":"אין דירוג באתר")+'</div><div class="d">לחיצה: המוצר הזול ביותר</div></div><div class="go">›</div></a>';
 }
 function links(q){const f=st.f;return s=>{
  const on=[];const off=[];
