@@ -37,14 +37,31 @@ h1{margin:0 0 8px;font-size:20px;display:flex;align-items:center;gap:10px}.logo{
 .store .d{font-size:12.5px;color:#555;margin-top:2px}
 .store .go{margin-inline-start:auto;font-size:20px}
 .empty{text-align:center;color:#777;padding:40px 10px;font-size:15px}
+header{position:relative}
+#gear{position:absolute;top:10px;left:10px;border:0;background:#f3f4f7;border-radius:12px;font-size:20px;width:38px;height:38px}
+#panel{display:none;position:absolute;top:52px;left:10px;z-index:60;background:#fff;border-radius:14px;box-shadow:0 6px 24px #0004;padding:12px;width:240px;text-align:start}
+#panel.open{display:block}
+#panel .pt{font-weight:700;font-size:15px;margin-bottom:8px}
+#panel .pr{margin-bottom:10px}
+#panel .pr .t{font-size:12.5px;color:#555;margin-bottom:5px}
+#panel .pbtn{width:100%;border:1.5px solid #e5b3b3;color:#c00;background:#fff;border-radius:12px;padding:8px;font-size:14px;margin-top:2px}
+.pill.sel.on{background:#e0ecff;border-color:#6aa0f0}
+.pill.hp{cursor:pointer;font-family:inherit;font-size:13px}
+.pill.hclear{color:#c00;border-color:#e5b3b3}
+button.pill{appearance:none;-webkit-appearance:none}
 </style></head><body>
 <div id="app">
 <header>
-<h1><span class="logo"><img src="bag.svg" width="28" alt=""></span> חיפוש קניות</h1>
-<form class="sb" id="f"><input id="q" type="search" enterkeyhint="search" placeholder="חפש מוצר (בכל שפה)" autocomplete="off"><button>חפש</button></form>
-<div class="lbl">מיון וסינון</div>
+<button id="gear" type="button" aria-label="settings">&#9881;&#65039;</button>
+<div id="panel"></div>
+<h1><span class="logo"><img src="bag.svg" width="28" alt=""></span> <span id="Ltitle">חיפוש קניות</span></h1>
+<form class="sb" id="f"><input id="q" type="search" enterkeyhint="search" placeholder="חפש מוצר (בכל שפה)" autocomplete="off"><button id="Lgo">חפש</button></form>
+<div class="row" id="histrow" style="display:none;align-items:center;flex-wrap:wrap"><span class="lbl" id="Lhist" style="margin:0">חיפושים אחרונים:</span><span id="hist" style="display:flex;flex-wrap:wrap;gap:6px"></span></div>
+<div class="lbl" id="Lsort">מיון</div>
+<div class="row" id="sorts"></div>
+<div class="lbl" id="Lfilter">סינון</div>
 <div class="row" id="filters"></div>
-<div class="lbl">חנויות</div>
+<div class="lbl" id="Lstores">חנויות</div>
 <div class="row" id="stores"></div>
 </header>
 <div id="res"><div class="empty">הקלד מוצר ולחץ חפש</div></div>
