@@ -33,8 +33,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 function stars(r){if(r==null)return"";const k=Math.round(r);return "★".repeat(k)+"☆".repeat(5-k)+" "+Number(r).toFixed(1)}
 function card(it){
  const s=STORES.find(x=>x.id===it.store)||{n:it.store,c:"#444"};
- const ship=it.shipping==null?"משלוח: לא ידוע":(it.shipping===0?"משלוח חינם":"משלוח "+it.currency+it.shipping);
- return '<a class="card" href="'+esc(it.url)+'"><img loading="lazy" src="'+esc(it.image||"")+'" alt=""><div class="b"><span class="tag" style="background:'+s.c+'">'+s.n+'</span><div class="t">'+esc(it.title)+'</div><div class="p">'+esc(it.currency||"")+esc(it.price)+'</div><div class="s">'+ship+'</div><div class="st">'+(it.rating!=null?stars(it.rating):"")+'</div></div></a>';
+ return '<a class="card" href="'+esc(it.url)+'" style="position:relative"><img loading="lazy" src="'+esc(it.image||"")+'" alt=""><span class="tag" style="background:'+s.c+';position:absolute;top:6px;right:6px;margin:0;opacity:.92">'+s.n+'</span><div class="b" style="text-align:center"><div class="p">'+esc(it.currency||"")+esc(it.price)+'</div><div class="st" style="text-align:center">'+(it.rating!=null?stars(it.rating):"אין דירוג")+'</div></div></a>';
 }
 async function run(){
  const raw=$("q").value.trim();if(!raw)return;
