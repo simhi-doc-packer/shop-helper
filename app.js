@@ -49,7 +49,7 @@ const T=()=>I18N[st.lang]||I18N.he;
 const $=id=>document.getElementById(id);
 let RATE=null,RATEINFO="",GBPRATE=null,USDGBP=null;
 async function loadRate(){
- try{const c=JSON.parse(localStorage.getItem("ilsrate")||"null");if(c&&Date.now()-c.t<6*3600e3){RATE=c.r;GBPRATE=c.g||null;USDGBP=c.ug||null;RATEINFO=c.i;return}}catch(e){}
+ try{const c=JSON.parse(localStorage.getItem("ilsrate")||"null");if(c&&c.g&&Date.now()-c.t<6*3600e3){RATE=c.r;GBPRATE=c.g;USDGBP=c.ug||null;RATEINFO=c.i;return}}catch(e){}
  try{const r=await fetch("https://open.er-api.com/v6/latest/USD");const d=await r.json();if(d.rates&&d.rates.ILS){RATE=d.rates.ILS;if(d.rates.GBP){USDGBP=d.rates.GBP;GBPRATE=d.rates.ILS/d.rates.GBP}RATEINFO="open.er-api.com";}}catch(e){}
  if(!RATE)try{const r=await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=ILS,GBP");const d=await r.json();RATE=d.rates.ILS;if(d.rates.GBP){USDGBP=d.rates.GBP;GBPRATE=d.rates.ILS/d.rates.GBP}RATEINFO="frankfurter.dev (ECB)"}catch(e){}
  if(RATE)localStorage.setItem("ilsrate",JSON.stringify({t:Date.now(),r:RATE,g:GBPRATE,ug:USDGBP,i:RATEINFO}));
