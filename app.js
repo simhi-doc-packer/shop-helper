@@ -59,8 +59,10 @@ async function run(){
  if(window.SHOP_API){
   out.innerHTML='<div class="empty">מחפש...</div>';
   try{
-   const r=await fetch(window.SHOP_API+"/search?q="+q+"&stores="+sel.map(s=>s.id).join(","));
-   const d=await r.json();let items=d.items||[];
+   const u=window.SHOP_API+"/search?q="+q+"&stores="+sel.map(s=>s.id).join(",");
+   let d=await (await fetch(u)).json();
+   if((d.unavailable||[]).length){await new Promise(r=>setTimeout(r,1200));try{const d2=await (await fetch(u)).json();if((d2.items||[]).length>(d.items||[]).length)d={items:d2.items,unavailable:(d.unavailable||[]).filter(x=>(d2.unavailable||[]).includes(x))};}catch(e){}}
+   let items=d.items||[];
    if(st.f.ship)items=items.filter(i=>i.shipping===0);
    if(st.f.rating)items=items.filter(i=>i.rating!=null&&i.rating>=4);
    items=items.filter(i=>typeof i.price==="number");
