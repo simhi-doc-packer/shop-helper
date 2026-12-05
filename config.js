@@ -1,2 +1,1 @@
-// כתובת שרת נתונים (אופציונלי). ריק = אין נתונים חיים, האפליקציה מציגה קישורי חיפוש ישירים לכל חנות.
-window.SHOP_API = "";
+window.SHOP_API="https://shop-helper.simhi35.workers.dev";
