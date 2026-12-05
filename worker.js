@@ -29,9 +29,11 @@ export default{async fetch(req){
  const u=new URL(req.url);const q=u.searchParams.get("q")||"";
  const want=(u.searchParams.get("stores")||"amazon,ali").split(",");
  const items=[],unavailable=[];
- const get=url=>fetch(url,{headers:{"user-agent":UA}}).then(r=>r.text());
+ const AH={"user-agent":UA,"accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8","accept-language":"en-US,en;q=0.9"};
+ const get=url=>fetch(url,{headers:{...AH}}).then(r=>r.text());
+ const getAmz=async url=>{let a=[];for(let i=0;i<3&&!a.length;i++){if(i)await new Promise(r=>setTimeout(r,500*i));a=parseAmazon(await get(url));}return a;};
  const jobs=[];
- if(want.includes("amazon"))jobs.push(get("https://www.amazon.com/s?k="+encodeURIComponent(q)).then(parseAmazon).then(a=>{a.length?items.push(...a):unavailable.push("amazon")}).catch(()=>unavailable.push("amazon")));
+ if(want.includes("amazon"))jobs.push(getAmz("https://www.amazon.com/s?k="+encodeURIComponent(q)).then(a=>{a.length?items.push(...a):unavailable.push("amazon")}).catch(()=>unavailable.push("amazon")));
  if(want.includes("ali"))jobs.push(get("https://www.aliexpress.com/w/wholesale-"+encodeURIComponent(q)+".html").then(parseAli).then(a=>{a.length?items.push(...a):unavailable.push("ali")}).catch(()=>unavailable.push("ali")));
  for(const s of want)if(!["amazon","ali"].includes(s))unavailable.push(s);
  await Promise.all(jobs);
